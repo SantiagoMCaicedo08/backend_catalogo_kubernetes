@@ -1,0 +1,86 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: appliances-db
+  labels:
+    app: appliances-db
+    app.kubernetes.io/name: appliances-db
+    app.kubernetes.io/part-of: appliances-platform
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: appliances-db
+  template:
+    metadata:
+      labels:
+        app: appliances-db
+        app.kubernetes.io/name: appliances-db
+        app.kubernetes.io/part-of: appliances-platform
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:15-alpine
+          ports:
+            - containerPort: 5432
+          envFrom:
+            - configMapRef:
+                name: appliances-config
+          volumeMounts:
+            - name: postgres-data
+              mountPath: /var/lib/postgresql/data
+      volumes:
+        - name: postgres-data
+          emptyDir: {}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: appliances-api
+  labels:
+    app: appliances-api
+    app.kubernetes.io/name: appliances-api
+    app.kubernetes.io/part-of: appliances-platform
+    version: v1
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: appliances-api
+      version: v1
+  template:
+    metadata:
+      labels:
+        app: appliances-api
+        app.kubernetes.io/name: appliances-api
+        app.kubernetes.io/part-of: appliances-platform
+        version: v1
+    spec:
+      containers:
+        - name: api
+          image: appliances-api:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+          envFrom:
+            - configMapRef:
+                name: appliances-config
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"

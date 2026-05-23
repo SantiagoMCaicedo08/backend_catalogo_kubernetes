@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: appliances-config
+  labels:
+    app.kubernetes.io/name: appliances-api
+    app.kubernetes.io/part-of: appliances-platform
+
+data:
+  POSTGRES_DB: appliances
+  POSTGRES_USER: postgres
+  POSTGRES_PASSWORD: postgres
+  POSTGRES_HOST: appliances-db
+  POSTGRES_PORT: "5432"
