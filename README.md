@@ -22,14 +22,29 @@ Backend REST con FastAPI para gestionar un catalogo financiero de neveras y elec
 - notebooks/reporte.ipynb: plantilla de reporte con analisis de JMeter.
 
 ## Ejecucion local (Docker Compose)
-1) Construir y levantar servicios:
+1) Iniciar Docker Desktop y confirmar que este en estado "Running".
+2) Construir y levantar servicios:
    - docker compose up --build
-2) (Opcional) Sembrar datos desde el host:
-   - python seed.py
+3) Validar salud del API:
+   - curl http://localhost:8000/health
+4) Ver endpoints en Swagger:
+   - http://localhost:8000/docs
+5) (Opcional) Sembrar datos desde el contenedor del API:
+   - docker compose exec api python seed.py
+6) Verificar datos en la base:
+   - docker exec -it appliances-db psql -U postgres -d appliances -c "\\dt"
+   - docker exec -it appliances-db psql -U postgres -d appliances -c "select count(*) from appliances;"
+7) Detener servicios:
+   - docker compose down
 
 Variables opcionales para la carga:
 - SEED_COUNT: cantidad de registros (default 10000)
 - SEED_TRUNCATE: true para limpiar antes de cargar
+
+Solucion de problemas de descarga de imagenes:
+- Si falla un pull con "EOF", suele ser red o proxy. Reinicia Docker Desktop y reintenta.
+- Prueba el pull directo: docker pull postgres:15-alpine
+- Si estas en red universitaria o con VPN, configura el proxy en Docker Desktop.
 
 ## Endpoints principales
 - GET /health
