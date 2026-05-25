@@ -1,0 +1,29 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: appliances-seed
+  labels:
+    app: appliances-seed
+    app.kubernetes.io/part-of: appliances-platform
+spec:
+  backoffLimit: 2
+  template:
+    metadata:
+      labels:
+        app: appliances-seed
+        app.kubernetes.io/part-of: appliances-platform
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: seed
+          image: daniel21221/finalprojectsoft3:v1
+          imagePullPolicy: IfNotPresent
+          command: ["python", "seed.py"]
+          envFrom:
+            - configMapRef:
+                name: appliances-config
+          env:
+            - name: SEED_COUNT
+              value: "10000"
+            - name: SEED_TRUNCATE
+              value: "true"

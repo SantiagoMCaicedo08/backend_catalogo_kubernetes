@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: appliances-db-pvc
+  labels:
+    app: appliances-db
+    app.kubernetes.io/name: appliances-db
+    app.kubernetes.io/part-of: appliances-platform
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 5Gi

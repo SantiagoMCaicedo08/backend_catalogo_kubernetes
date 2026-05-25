@@ -20,10 +20,11 @@ metadata:
   labels:
     app: appliances-api
 spec:
-  type: ClusterIP
+  type: NodePort
   selector:
     app: appliances-api
   ports:
     - name: http
       port: 8000
       targetPort: 8000
+      nodePort: 30080

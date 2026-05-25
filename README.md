@@ -60,10 +60,22 @@ Solucion de problemas de descarga de imagenes:
 - DELETE /plans/{id}
 
 ## Kubernetes (Fases 2, 3, 4)
-1) Construir la imagen y publicarla en tu registry o cargarla en tu cluster.
-2) Ajustar el nombre de la imagen en k8s/deployment.yaml (appliances-api:latest).
+1) Habilitar addons en MicroK8s (si aplica):
+   - microk8s enable hostpath-storage dns
+2) Construir y publicar la imagen en Docker Hub:
+   - docker login
+   - docker build -t daniel21221/finalprojectsoft3:v1 .
+   - docker push daniel21221/finalprojectsoft3:v1
 3) Aplicar manifiestos:
-   - kubectl apply -f k8s/
+   - kubectl apply -f k8s/postgres-pvc.yaml
+   - kubectl apply -f k8s/configmap.yaml
+   - kubectl apply -f k8s/deployment.yaml
+   - kubectl apply -f k8s/service.yaml
+4) Sembrar datos (10k):
+   - kubectl apply -f k8s/seed-job.yaml
+   - kubectl wait --for=condition=complete job/appliances-seed --timeout=600s
+5) Acceso al API (NodePort):
+   - http://<IP_DEL_NODO>:30080/health
 
 Escalamiento:
 - Cambia replicas en el Deployment de appliances-api a 1, 2 o 3 segun la fase.
