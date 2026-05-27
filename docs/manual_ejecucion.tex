@@ -1,0 +1,286 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=2.5cm]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{enumitem}
+
+\lstdefinestyle{bashstyle}{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{gray!8},
+  frame=single,
+  rulecolor=\color{gray!35},
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false
+}
+
+\lstset{style=bashstyle}
+
+\title{Guia de ejecucion del proyecto final}
+\author{Proyecto Final Soft3}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\section{Objetivo}
+Esta guia describe, de forma secuencial, como ejecutar el proyecto desde cero hasta obtener los resultados de rendimiento con JMeter y el analisis final en Jupyter Notebook.
+
+\section{Formato de entrega}
+El enunciado del proyecto exige que el repositorio entregue, como minimo, dos artefactos de documentacion bien definidos: un Notebook de Jupyter y un informe en PDF con instrucciones.
+
+\subsection{Contenido obligatorio del Notebook de Jupyter}
+El notebook debe incluir:
+\begin{itemize}
+  \item Una introduccion al proyecto y sus objetivos.
+  \item Una descripcion detallada de la aplicacion utilizada.
+  \item La configuracion de despliegue para cada escenario y sus variaciones de replicas.
+  \item La metodologia utilizada para generar carga con JMeter.
+  \item La presentacion de las metricas observadas para cada escenario y configuracion.
+  \item Visualizaciones generadas directamente con bibliotecas de Python.
+  \item Un analisis comparativo de los resultados entre escenarios.
+  \item Conclusiones sobre rendimiento, escalabilidad e implicaciones de los nodos y replicas.
+  \item Posibles recomendaciones basadas en el analisis.
+\end{itemize}
+
+\subsection{Contenido obligatorio del informe PDF}
+El informe en PDF debe incluir:
+\begin{itemize}
+  \item Instrucciones para ejecutar el proyecto.
+  \item Instrucciones para visualizar el notebook.
+  \item Los enlaces necesarios para acceder al repositorio, al notebook o a los artefactos relevantes.
+  \item Un resumen claro del flujo de trabajo desde el despliegue hasta el analisis.
+\end{itemize}
+
+\subsection{Observacion importante sobre la evaluacion}
+La evaluacion del proyecto no se centra en comparar nodos aislados, sino en analizar el comportamiento de la aplicacion por fase de despliegue y por cantidad de replicas dentro de cada fase.
+
+\section{Estructura general del flujo}
+El proceso completo se divide en estas etapas:
+\begin{enumerate}[label=\arabic*)]
+  \item Preparar el entorno local.
+  \item Levantar el API con Docker Compose o desplegarlo en Kubernetes.
+  \item Cargar los datos iniciales.
+  \item Ejecutar las pruebas de carga con JMeter.
+  \item Recolectar y organizar los resultados.
+  \item Analizar las metricas en el notebook.
+\end{enumerate}
+
+\section{Requisitos previos}
+\begin{itemize}
+  \item Python 3.11 o superior.
+  \item Docker y Docker Compose.
+  \item Acceso a Kubernetes o MicroK8s para las fases de despliegue.
+  \item Apache JMeter 5.6.3 o una instalacion equivalente.
+\end{itemize}
+
+\section{Preparacion del entorno local}
+Primero se instala el entorno Python y las dependencias del proyecto.
+
+\subsection{Crear y activar entorno virtual}
+\begin{lstlisting}[language=bash]
+python -m venv .venv
+.venv\Scripts\activate
+\end{lstlisting}
+
+\subsection{Instalar dependencias}
+\begin{lstlisting}[language=bash]
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+\end{lstlisting}
+
+\subsection{Verificar la aplicacion localmente}
+\begin{lstlisting}[language=bash]
+uvicorn main:app --reload
+curl http://localhost:8000/health
+\end{lstlisting}
+
+\section{Ejecucion con Docker Compose}
+Esta opcion permite levantar el API y la base de datos en una sola maquina.
+
+\subsection{Levantar servicios}
+\begin{lstlisting}[language=bash]
+docker compose up --build
+\end{lstlisting}
+
+\subsection{Validar el servicio}
+\begin{lstlisting}[language=bash]
+curl http://localhost:8000/health
+\end{lstlisting}
+
+\subsection{Acceder a la documentacion}
+\begin{lstlisting}[language=bash]
+http://localhost:8000/docs
+\end{lstlisting}
+
+\subsection{Sembrar datos}
+\begin{lstlisting}[language=bash]
+docker compose exec api python seed.py
+\end{lstlisting}
+
+\subsection{Consultar la base de datos}
+\begin{lstlisting}[language=bash]
+docker exec -it appliances-db psql -U postgres -d appliances -c "\\dt"
+docker exec -it appliances-db psql -U postgres -d appliances -c "select count(*) from appliances;"
+\end{lstlisting}
+
+\subsection{Detener servicios}
+\begin{lstlisting}[language=bash]
+docker compose down
+\end{lstlisting}
+
+\section{Despliegue en Kubernetes por fases}
+En el estudio de rendimiento se trabaja por fases de despliegue. Cada fase fija un conjunto de nodos habilitados y luego se evalua la aplicacion con 1, 2 y 3 replicas.
+
+\subsection{Fases del experimento}
+\begin{itemize}
+  \item Fase 1: un solo nodo habilitado.
+  \item Fase 2: dos nodos habilitados.
+  \item Fase 3: tres nodos habilitados.
+\end{itemize}
+
+\subsection{Nodos fijos por fase}
+\begin{itemize}
+  \item Fase 1: \texttt{gp5} (IP \texttt{10.6.101.150}).
+  \item Fase 2: \texttt{gp5}, \texttt{gp7} (IPs \texttt{10.6.101.150}, \texttt{10.6.101.152}).
+  \item Fase 3: \texttt{gp5}, \texttt{gp7}, \texttt{gp10} (IPs \texttt{10.6.101.150}, \texttt{10.6.101.152}, \texttt{10.6.101.155}).
+\end{itemize}
+
+\subsection{Publicar la imagen}
+\begin{lstlisting}[language=bash]
+docker login
+docker build -t daniel21221/finalprojectsoft3:v1 .
+docker push daniel21221/finalprojectsoft3:v1
+\end{lstlisting}
+
+\subsection{Aplicar manifiestos}
+\begin{lstlisting}[language=bash]
+kubectl apply -f k8s/postgres-pvc.yaml
+kubectl apply -f k8s/configmap.yaml
+kubectl apply -f k8s/deployment.yaml
+kubectl apply -f k8s/service.yaml
+\end{lstlisting}
+
+\subsection{Sembrar la base de datos}
+\begin{lstlisting}[language=bash]
+kubectl apply -f k8s/seed-job.yaml
+kubectl wait --for=condition=complete job/appliances-seed --timeout=600s
+\end{lstlisting}
+
+\subsection{Verificar el acceso al servicio}
+\begin{lstlisting}[language=bash]
+curl http://<IP_DEL_NODO>:30080/health
+\end{lstlisting}
+
+\subsection{Escalar replicas por fase}
+Para cada fase se ajusta el numero de replicas del Deployment y se espera a que termine el rollout.
+
+\begin{lstlisting}[language=bash]
+kubectl scale deployment appliances-api --replicas=1
+kubectl rollout status deployment/appliances-api --timeout=120s
+
+kubectl scale deployment appliances-api --replicas=2
+kubectl rollout status deployment/appliances-api --timeout=120s
+
+kubectl scale deployment appliances-api --replicas=3
+kubectl rollout status deployment/appliances-api --timeout=120s
+\end{lstlisting}
+
+\subsection{Aplicar o retirar restricciones de nodo}
+Cuando la fase necesita limitar donde corre el pod, se aplica un \texttt{nodeSelector}. Cuando la fase permite usar mas nodos, se retira esa restriccion.
+
+\begin{lstlisting}[language=bash]
+ssh student1@10.6.101.155 "kubectl label node gp5 test-scenario=single --overwrite"
+ssh student1@10.6.101.155 "kubectl label node gp7 test-scenario=double --overwrite"
+ssh student1@10.6.101.155 "kubectl patch deployment appliances-api -p '{\"spec\":{\"template\":{\"spec\":{\"nodeSelector\":null}}}}'"
+\end{lstlisting}
+
+\section{Ejecucion de JMeter}
+Las pruebas de carga se ejecutan localmente contra los nodos expuestos por NodePort. Cada corrida genera un archivo \texttt{.jtl} con las muestras.
+
+\subsection{Estructura de archivos}
+\begin{itemize}
+  \item \texttt{jmeter/appliances-load-test.jmx}: plantilla del plan de prueba.
+  \item \texttt{jmeter/run-load-test.ps1}: script que materializa la prueba y genera resultados.
+  \item \texttt{jmeter/scenarios.csv}: manifiesto que relaciona cada JTL con su fase y replicas.
+  \item \texttt{jmeter/results/}: carpeta con resultados \texttt{.jtl} y reportes HTML.
+\end{itemize}
+
+\subsection{Ejecutar una prueba individual}
+\begin{lstlisting}[language=bash]
+Set-Location 'c:\Users\santi\finalProjectSoft3'
+.\jmeter\run-load-test.ps1 -Threads 10 -RampUp 20 -Loops 5 -ThinkMs 100
+\end{lstlisting}
+
+\subsection{Ejecutar baterias por fase}
+\begin{lstlisting}[language=bash]
+Set-Location 'c:\Users\santi\finalProjectSoft3'
+.\jmeter\run-2node-tests.ps1
+.\jmeter\run-3node-tests.ps1
+\end{lstlisting}
+
+\section{Organizacion de resultados}
+Luego de cada corrida, el archivo \texttt{scenarios.csv} debe quedar asociado a la ejecucion correspondiente.
+
+\begin{lstlisting}[language=bash]
+python jmeter\normalize_scenarios.py
+\end{lstlisting}
+
+El notebook lee ese manifiesto y calcula las metricas por fase y por cantidad de replicas.
+
+\section{Analisis en Jupyter Notebook}
+El reporte se genera en \texttt{notebooks/reporte_comparativo.ipynb}.
+
+\subsection{Ejecutar el notebook}
+\begin{lstlisting}[language=bash]
+jupyter-nbconvert --to notebook --execute notebooks\reporte_comparativo.ipynb --inplace --ExecutePreprocessor.timeout=600
+\end{lstlisting}
+
+\subsection{Metricas calculadas}
+\begin{itemize}
+  \item Tiempo medio de respuesta.
+  \item Mediana de respuesta.
+  \item Percentil 95.
+  \item Throughput.
+  \item Tasa de error.
+\end{itemize}
+
+\subsection{Interpretacion}
+La comparacion se hace en dos niveles:
+\begin{enumerate}[label=\arabic*)]
+  \item Dentro de cada fase: se observa el efecto de pasar de 1 a 2 y 3 replicas.
+  \item Entre fases: se comparan las mismas replicas en Fase 1, Fase 2 y Fase 3.
+\end{enumerate}
+
+\section{Flujo completo resumido}
+\begin{enumerate}[label=\arabic*)]
+  \item Crear y activar el entorno virtual.
+  \item Instalar dependencias.
+  \item Levantar el API con Docker Compose o Kubernetes.
+  \item Cargar datos con \texttt{seed.py} o con el job de Kubernetes.
+  \item Preparar la fase de despliegue habilitando los nodos correspondientes.
+  \item Ejecutar JMeter para 1, 2 y 3 replicas.
+  \item Normalizar los escenarios y guardar los resultados.
+  \item Ejecutar el notebook para consolidar y graficar las metricas.
+  \item Redactar conclusiones y recomendaciones finales.
+\end{enumerate}
+
+\section{Comandos utiles de verificacion}
+\begin{lstlisting}[language=bash]
+kubectl get nodes -o wide
+kubectl get pods -o wide --all-namespaces
+kubectl get deployment appliances-api
+kubectl get svc
+\end{lstlisting}
+
+\section{Cierre}
+Con este procedimiento se obtiene una secuencia reproducible desde la construccion del entorno hasta el analisis final de rendimiento.
+
+\end{document}

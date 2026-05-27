@@ -19,7 +19,19 @@ Backend REST con FastAPI para gestionar un catalogo financiero de neveras y elec
 - Dockerfile: imagen del API.
 - docker-compose.yml: API + PostgreSQL en una sola maquina.
 - k8s/: manifiestos para Kubernetes.
-- notebooks/reporte.ipynb: plantilla de reporte con analisis de JMeter.
+- notebooks/reporte_comparativo.ipynb: notebook final con el analisis por fases, tablas y graficas.
+- docs/manual_ejecucion.tex: manual instructivo con el flujo completo de ejecucion.
+- contexto_proyecto.md: enunciado y requisitos del proyecto usados como referencia.
+
+## Entregables y alcance en GitHub
+El repositorio publica los archivos necesarios para reproducir el proyecto y entender el proceso de evaluacion:
+- El codigo fuente del API y la base de datos.
+- Los manifiestos de Docker Compose y Kubernetes.
+- El notebook de analisis con la metodologia, metricas, graficas, conclusiones y recomendaciones.
+- El manual en LaTeX con instrucciones paso a paso para ejecutar el proyecto.
+- El documento de contexto del proyecto como referencia de los requisitos.
+
+Las acciones ejecutadas directamente sobre la VM o el clúster, como `kubectl label`, `kubectl scale` o `kubectl patch`, se describen en el notebook y en el manual para que el proceso sea reproducible, pero su estado puntual no se versiona porque depende del entorno en ejecucion.
 
 ## Ejecucion local (Docker Compose)
 1) Iniciar Docker Desktop y confirmar que este en estado "Running".
@@ -81,7 +93,19 @@ Escalamiento:
 - Cambia replicas en el Deployment de appliances-api a 1, 2 o 3 segun la fase.
 
 ## JMeter
-El notebook incluye celdas para cargar CSV de resultados y graficar latencia y throughput. Usa un Thread Group con carga constante y exporta los resultados por escenario (replicas/nodos).
+El notebook `notebooks/reporte_comparativo.ipynb` incluye celdas para cargar los CSV/JTL de resultados, agrupar por fase y replicas, y graficar latencia y throughput.
+
+La evaluacion se organiza por fases de despliegue:
+- Fase 1: un nodo fijo (`gp5`).
+- Fase 2: dos nodos fijos (`gp5`, `gp7`).
+- Fase 3: tres nodos fijos (`gp5`, `gp7`, `gp10`).
+
+En cada fase se ejecutan 1, 2 y 3 replicas y luego se comparan los resultados entre fases para el mismo numero de replicas.
+
+## Analisis y documentacion
+- `notebooks/reporte_comparativo.ipynb`: contiene la metodologia, la descripcion de la aplicacion, la configuracion de despliegue, las metricas JMeter, las visualizaciones, el analisis comparativo, las conclusiones y las recomendaciones.
+- `docs/manual_ejecucion.tex`: guia paso a paso para ejecutar el proyecto desde cero hasta el analisis final.
+- `contexto_proyecto.md`: referencia del enunciado y los requisitos que guian la evaluacion.
 
 ## Notas
 - La base de datos se configura con variables de entorno en Docker Compose y ConfigMap en Kubernetes.
