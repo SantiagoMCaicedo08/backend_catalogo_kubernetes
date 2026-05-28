@@ -33,6 +33,10 @@ El repositorio publica los archivos necesarios para reproducir el proyecto y ent
 
 Las acciones ejecutadas directamente sobre la VM o el clúster, como `kubectl label`, `kubectl scale` o `kubectl patch`, se describen en el notebook y en el manual para que el proceso sea reproducible, pero su estado puntual no se versiona porque depende del entorno en ejecucion.
 
+## Link video del funcionamiento del proyecto
+https://drive.google.com/file/d/1C8fCWywRIW_WhEqsQhdjn9L9zSbapYP6/view?usp=sharing
+
+
 ## Ejecucion local (Docker Compose)
 1) Iniciar Docker Desktop y confirmar que este en estado "Running".
 2) Construir y levantar servicios:
