@@ -4,6 +4,8 @@ Universidad Industrial de Santander (UIS)
 
 Autores: Daniel Ayala, Santiago Caicedo y el equipo del proyecto.
 
+**Link del video:** [https://youtu.be/o_nei3et7ws](https://youtu.be/o_nei3et7ws)
+
 ## Descripcion
 Backend REST con FastAPI para gestionar un catalogo financiero de neveras y electrodomesticos, incluyendo planes de credito y pagos de contado. Incluye un script de carga de datos, contenedorizacion y manifiestos para despliegue en Docker Compose y Kubernetes.
 
